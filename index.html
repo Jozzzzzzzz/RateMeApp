@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Rate Me ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --card: rgba(255, 255, 255, 0.14);
+    --text: #ffffff;
+    /* soft drop shadow that makes white text pop on the bright gradient */
+    --tshadow: 0 2px 6px rgba(0,0,0,0.28), 0 1px 2px rgba(0,0,0,0.22);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    /* warm Instagram-meme rainbow (static; JS randomizes it once on load) */
+    background: linear-gradient(135deg,
+      #ff2d6f 0%,
+      #ff5e3a 22%,
+      #ff9500 42%,
+      #ffd21e 60%,
+      #b6e34a 80%,
+      #7fd8c4 100%);
+    background-attachment: fixed;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .card {
+    width: 100%;
+    max-width: 440px;
+    /* darkened glass so white text stays readable on ANY bright gradient */
+    background: rgba(20, 20, 30, 0.42);
+    backdrop-filter: blur(16px) saturate(120%);
+    -webkit-backdrop-filter: blur(16px) saturate(120%);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 28px;
+    padding: 34px 26px 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    text-align: center;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.85;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 32px;
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    text-shadow: var(--tshadow);
+  }
+  .subtitle { font-size: 14px; font-weight: 600; opacity: 0.92; margin-bottom: 24px; text-shadow: var(--tshadow); }
+  .eyebrow { text-shadow: var(--tshadow); }
+  .q-label, .verdict, .roast, .score-max, .footer { text-shadow: var(--tshadow); }
+
+  .q { margin-bottom: 22px; text-align: left; }
+  .q-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .q-value {
+    background: rgba(255,255,255,0.28);
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 2px 12px;
+    font-size: 14px;
+    min-width: 44px;
+    text-align: center;
+  }
+
+  /* Stars */
+  .stars { display: flex; gap: 6px; justify-content: center; margin: 4px 0 2px; }
+  .star {
+    font-size: 34px;
+    cursor: pointer;
+    filter: grayscale(1) opacity(0.5);
+    transition: transform 0.12s ease, filter 0.12s ease;
+    user-select: none;
+  }
+  .star.active { filter: none; transform: scale(1.12); }
+  .star:active { transform: scale(0.9); }
+
+  /* Sliders */
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.32);
+    outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 26px; height: 26px; border: none;
+    border-radius: 50%; background: #fff; cursor: pointer;
+  }
+
+  textarea {
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.20);
+    color: #fff;
+    padding: 12px 14px;
+    font-size: 15px;
+    resize: none;
+    font-family: inherit;
+  }
+  textarea::placeholder { color: rgba(255,255,255,0.6); }
+
+  .btn {
+    margin-top: 10px;
+    width: 100%;
+    border: none;
+    border-radius: 999px;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #ff5e3a;
+    background: #fff;
+    cursor: pointer;
+    transition: transform 0.1s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+
+  /* Result screen */
+  #result { display: none; }
+  #result.show { display: block; animation: pop 0.5s cubic-bezier(0.2, 1, 0.3, 1); }
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .score-big {
+    font-size: 88px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin: 10px 0 4px;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.3), 0 2px 4px rgba(0,0,0,0.25);
+  }
+  .score-max { font-size: 26px; opacity: 0.7; }
+  .verdict { font-size: 20px; font-weight: 700; margin: 14px 0 6px; }
+  .roast { font-size: 15px; opacity: 0.9; margin-bottom: 22px; line-height: 1.4; }
+
+  .confetti {
+    position: fixed; top: -10px; width: 10px; height: 14px;
+    opacity: 0.9; z-index: 5; pointer-events: none;
+    animation: fall linear forwards;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(600deg); opacity: 0.6; }
+  }
+
+  .footer { margin-top: 18px; font-size: 12px; opacity: 0.6; }
+  .link-btn {
+    background: none; border: none; color: #fff; opacity: 0.85;
+    text-decoration: underline; font-size: 14px; cursor: pointer; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <!-- ============ RATE SCREEN ============ -->
+  <div id="rateScreen">
+    <div class="eyebrow" id="eyebrow">Be honest 👀</div>
+    <h1 id="prompt">Rate me</h1>
+    <div class="subtitle" id="subtitle"></div>
+
+    <!-- Stars: overall vibe -->
+    <div class="q">
+      <div class="q-label"><span>⭐ Overall</span></div>
+      <div class="stars" id="starRow">
+        <span class="star" data-v="1">⭐</span>
+        <span class="star" data-v="2">⭐</span>
+        <span class="star" data-v="3">⭐</span>
+        <span class="star" data-v="4">⭐</span>
+        <span class="star" data-v="5">⭐</span>
+      </div>
+    </div>
+
+    <!-- Sliders -->
+    <div class="q">
+      <div class="q-label"><span>😂 Funny</span><span class="q-value" id="funnyVal">5</span></div>
+      <input type="range" id="funny" min="0" max="10" value="5" />
+    </div>
+    <div class="q">
+      <div class="q-label"><span>🤪 Weird</span><span class="q-value" id="weirdVal">5</span></div>
+      <input type="range" id="weird" min="0" max="10" value="5" />
+    </div>
+    <div class="q">
+      <div class="q-label"><span>✨ Vibe</span><span class="q-value" id="vibeVal">5</span></div>
+      <input type="range" id="vibe" min="0" max="10" value="5" />
+    </div>
+
+    <div class="q">
+      <div class="q-label"><span>💬 One-word review (optional)</span></div>
+      <textarea id="comment" rows="2" placeholder="say something nice... or don't"></textarea>
+    </div>
+
+    <button class="btn" id="submitBtn">Rate me 🔥</button>
+  </div>
+
+  <!-- ============ RESULT SCREEN ============ -->
+  <div id="result">
+    <div class="eyebrow">The verdict is in</div>
+    <div class="score-big" id="finalScore">—</div>
+    <div class="score-max">out of 100</div>
+    <div class="verdict" id="verdict"></div>
+    <div class="roast" id="roastLine"></div>
+    <button class="btn" id="shareBtn">📸 Screenshot & share</button>
+    <button class="link-btn" id="againBtn">rate again ↺</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1) EDIT YOUR PROMPTS HERE
+   Add or remove lines freely. One is picked at random per tap.
+   ============================================================ */
+const PROMPTS = [
+  { eyebrow: "Be honest 👀",       title: "Rate me after this hangout" },
+  { eyebrow: "No takebacks 🫣",    title: "Was I funny today?" },
+  { eyebrow: "Real ones only 💯",  title: "How weird am I?" },
+  { eyebrow: "Spill it 🍵",        title: "Rate the vibes" },
+  { eyebrow: "Judge me ⚖️",        title: "Rate me after this date" },
+  { eyebrow: "Be so real 😤",      title: "Would you hang out again?" },
+  { eyebrow: "Anonymous 🤫",       title: "Rate my energy" },
+  { eyebrow: "Go easy... maybe",   title: "First impression: rate it" },
+
+  // ---- Instagram free-style batch ----
+  { eyebrow: "Be so fr 💀",        title: "How much of an ick am I?" },
+  { eyebrow: "No cap 🧢",          title: "Rate my rizz" },
+  { eyebrow: "Deadass 😤",         title: "Am I actually funny or do you just laugh to be nice?" },
+  { eyebrow: "Lowkey scared 😬",   title: "What's my green flag?" },
+  { eyebrow: "Say less 🤐",        title: "What's my red flag?" },
+  { eyebrow: "On god 🙏",          title: "Rate me as a friend" },
+  { eyebrow: "Don't lie 🫵",       title: "Would you text me first?" },
+  { eyebrow: "Be honest bestie",   title: "Am I the funny friend or the quiet one?" },
+  { eyebrow: "Real talk 💭",       title: "Rate my aura out of 10" },
+  { eyebrow: "No filter 🚫",       title: "How chaotic am I?" },
+  { eyebrow: "Spill 🍵",           title: "First word that comes to mind when you see me?" },
+  { eyebrow: "Judge freely ⚖️",    title: "Rate my humor" },
+  { eyebrow: "Be brutal 🔪",       title: "Am I a good hang or do you tolerate me?" },
+  { eyebrow: "Fr fr 💯",           title: "How's my vibe today?" },
+  { eyebrow: "Anonymous 👻",       title: "Rate how weird I am (be honest)" },
+  { eyebrow: "Don't hold back",    title: "Would you survive a road trip with me?" },
+  { eyebrow: "Be real 😮‍💨",        title: "Am I someone you'd introduce to your friends?" },
+  { eyebrow: "Rate it 📊",         title: "How memorable was meeting me?" },
+  { eyebrow: "No lies detected",   title: "Am I more funny or more weird?" },
+  { eyebrow: "Cook me 🔥",         title: "Roast me: how'd I do today?" },
+  { eyebrow: "Be so honest",       title: "Rate my energy in this room" },
+  { eyebrow: "Deadass rate it",    title: "How's my sense of humor?" },
+  { eyebrow: "For real tho",       title: "Would you hang out with me again?" },
+  { eyebrow: "Say it 🗣️",          title: "One-word review of me?" },
+  { eyebrow: "No cap fr",          title: "Am I the main character or an NPC?" },
+  { eyebrow: "Be honest 😅",       title: "Did I talk too much today?" },
+  { eyebrow: "Rate my presence",   title: "Do I light up the room or lowkey drain it?" },
+  { eyebrow: "Real ones know 💯",  title: "How likeable am I on a scale of 1-100?" },
+  { eyebrow: "Be so fr rn",        title: "Rate our conversation" },
+  { eyebrow: "Judge me now ⚡",     title: "Rate the whole experience of me" },
+];
+
+/* Random roast/verdict lines shown on the result card, keyed by score bucket. */
+const VERDICTS = {
+  low:  ["Certified menace 💀", "Chaotic and proud", "We need to talk", "Bold choice being you"],
+  mid:  ["Solid vibes ✨", "Reliably decent", "A whole snack (sometimes)", "Elite mid, honestly"],
+  high: ["Absolute legend 🏆", "Ten out of ten hang", "Main character energy", "Genuinely iconic 👑"],
+};
+const ROASTS = {
+  low:  ["The people have spoken. It's... a lot.", "Growth arc loading. Please wait.", "Weird? Yes. Loved? Also yes."],
+  mid:  ["Perfectly balanced, as all things should be.", "Not bad, not legendary — just you.", "Consistent. We respect consistency."],
+  high: ["Frame this and put it on your wall.", "You did that. And that.", "Certified good hang. Screenshot it."],
+};
+
+/* ============================================================
+   2) GOOGLE FORM SETUP  (fill these 5 values in — see README)
+   ============================================================ */
+const GOOGLE_FORM = {
+  // Paste the "formResponse" URL of your Google Form here:
+  action: "https://docs.google.com/forms/d/e/PASTE_FORM_ID/formResponse",
+  fields: {
+    prompt:  "entry.PASTE_ID_1",   // which prompt was shown
+    stars:   "entry.PASTE_ID_2",   // overall stars (1-5)
+    funny:   "entry.PASTE_ID_3",   // funny slider (0-10)
+    weird:   "entry.PASTE_ID_4",   // weird slider (0-10)
+    vibe:    "entry.PASTE_ID_5",   // vibe slider (0-10)
+    comment: "entry.PASTE_ID_6",   // text review
+    score:   "entry.PASTE_ID_7",   // final /100 score
+  },
+};
+/* ============================================================ */
+
+// ---- Random STATIC background on load (picks once, then holds still) ----
+const PALETTES = [
+  ["#ff2d6f", "#ff5e3a", "#ff9500", "#ffd21e", "#b6e34a", "#7fd8c4"], // warm rainbow
+  ["#f857a6", "#ff5858", "#ff9966", "#ffd452"],                       // pink → peach
+  ["#43cea2", "#185a9d"],                                             // teal → blue
+  ["#c471f5", "#fa71cd", "#ff9a9e"],                                  // purple → pink
+  ["#f7971e", "#ffd200", "#f9d423"],                                  // golden hour
+  ["#4facfe", "#00f2fe", "#43e97b"],                                  // blue → mint
+];
+(function setBackground() {
+  const p = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+  const angle = 100 + Math.floor(Math.random() * 80); // 100–180deg diagonal
+  document.body.style.background =
+    `linear-gradient(${angle}deg, ${p.join(", ")})`;
+  document.body.style.backgroundAttachment = "fixed";
+})();
+
+// ---- Pick a random prompt on load ----
+const chosen = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+document.getElementById("eyebrow").textContent = chosen.eyebrow;
+document.getElementById("prompt").textContent = chosen.title;
+
+// ---- Stars ----
+let starVal = 0;
+const starEls = [...document.querySelectorAll(".star")];
+starEls.forEach(s => {
+  s.addEventListener("click", () => {
+    starVal = +s.dataset.v;
+    starEls.forEach(x => x.classList.toggle("active", +x.dataset.v <= starVal));
+  });
+});
+
+// ---- Sliders live values ----
+function bindSlider(id) {
+  const el = document.getElementById(id);
+  const out = document.getElementById(id + "Val");
+  el.addEventListener("input", () => out.textContent = el.value);
+}
+["funny", "weird", "vibe"].forEach(bindSlider);
+
+// ---- Submit ----
+document.getElementById("submitBtn").addEventListener("click", () => {
+  const funny = +document.getElementById("funny").value;
+  const weird = +document.getElementById("weird").value;
+  const vibe  = +document.getElementById("vibe").value;
+  const stars = starVal || 3; // default if they didn't tap
+  const comment = document.getElementById("comment").value.trim();
+
+  // Final /100 score: stars weighted + sliders
+  const score = Math.round(((stars / 5) * 40) + (funny * 2) + (weird * 1) + (vibe * 3));
+  const clamped = Math.max(1, Math.min(100, score));
+
+  sendToGoogleForm({ prompt: chosen.title, stars, funny, weird, vibe, comment, score: clamped });
+  showResult(clamped);
+});
+
+// ---- Send data silently to Google Form ----
+function sendToGoogleForm(data) {
+  const f = GOOGLE_FORM;
+  if (f.action.includes("PASTE_FORM_ID")) return; // not configured yet — skip silently
+  const body = new URLSearchParams();
+  for (const key in f.fields) {
+    if (data[key] !== undefined) body.append(f.fields[key], data[key]);
+  }
+  // no-cors: Google won't return a response, but the row IS recorded.
+  fetch(f.action, { method: "POST", mode: "no-cors", body }).catch(() => {});
+}
+
+// ---- Show result screen ----
+function showResult(score) {
+  const bucket = score < 40 ? "low" : score < 75 ? "mid" : "high";
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  document.getElementById("rateScreen").style.display = "none";
+  const res = document.getElementById("result");
+  res.classList.add("show");
+  document.getElementById("verdict").textContent = pick(VERDICTS[bucket]);
+  document.getElementById("roastLine").textContent = pick(ROASTS[bucket]);
+
+  // Count-up animation
+  const el = document.getElementById("finalScore");
+  let cur = 0;
+  const step = Math.max(1, Math.round(score / 40));
+  const t = setInterval(() => {
+    cur = Math.min(score, cur + step);
+    el.textContent = cur;
+    if (cur >= score) { clearInterval(t); if (bucket === "high") confetti(); }
+  }, 25);
+}
+
+// ---- Confetti ----
+function confetti() {
+  const colors = ["#ffd166", "#06d6a0", "#ef476f", "#118ab2", "#fff"];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDuration = (1.5 + Math.random() * 1.5) + "s";
+    c.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+// ---- Share / screenshot hint ----
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const text = `I got ${document.getElementById("finalScore").textContent}/100 — ${document.getElementById("verdict").textContent}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Rate Me", text }); return; } catch (e) {}
+  }
+  alert("Screenshot this screen and post it 📸");
+});
+
+// ---- Rate again ----
+document.getElementById("againBtn").addEventListener("click", () => location.reload());
+</script>
+</body>
+</html>
